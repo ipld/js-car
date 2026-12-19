@@ -53,6 +53,9 @@ export function readHeader (reader, strictVersion, maxAllowedHeaderSize = DEFAUL
     throw new Error('Invalid CAR header format')
   }
   const v2Header = decodeV2Header(reader.exactly(V2_HEADER_LENGTH, true))
+  if (v2Header.dataOffset < reader.pos) {
+    throw new Error(`Invalid CARv2 header: dataOffset (${v2Header.dataOffset}) is smaller than header size (${reader.pos})`)
+  }
   reader.seek(v2Header.dataOffset - reader.pos)
   const v1Header = readHeader(reader, 1, maxAllowedHeaderSize)
   return Object.assign(v1Header, v2Header)
